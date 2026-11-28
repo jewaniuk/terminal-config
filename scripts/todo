@@ -76,8 +76,9 @@ list_next() {
 list_inbox() {
     {
         printf '#\tTITLE\n'
-        gh project item-list "$project" --owner "$owner" --limit 500 --format json --jq \
-            '.items[] | select(.status == "inbox") | [("#" + (.content.number | tostring)), .title] | @tsv'
+        gh issue list --repo "$owner/$repo" --state open --limit 500 \
+            --search "no:parent-issue -label:project" \
+            --json number,title --jq '.[] | ["#\(.number)", .title] | @tsv'
     } | table
 }
 
